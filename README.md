@@ -28,7 +28,7 @@ and imported them.
 | Start here | What it is |
 |---|---|
 | [Build prompts](docs/live-build/initial-prompts.md) | The ordered prompts that build the app, each with a check |
-| [Plamen's prompt](docs/live-build/plamen-prompt.md) | The second prompt used in the session |
+| [Plamen's prompt](docs/live-build/plamen-prompt.md) | The prompt that restyled the app, with its change requests |
 | [AGENTS.md](AGENTS.md) | The project instructions Claude Code reads |
 | [implement-issue skill](.claude/skills/implement-issue/SKILL.md) | Takes one GitHub issue to a pull request |
 
