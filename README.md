@@ -3,6 +3,8 @@
 Material from the webinar **From Prompt to Production: Live APEX Development with AI, Built to Pass Review**,
 presented by [Louis Moreaux](https://github.com/LouisMoreaux) and [Plamen Mushkov](https://github.com/plamen9).
 
+**Watch the recording:** [Two Experts. Two Hours. One Live Build Application](https://www.youtube.com/watch?v=KMKisFZMdYQ) (YouTube)
+
 Control Tower is an Oracle APEX app for a logistics manager. It answers one question: *what is delayed, where is it,
 and what do I do about it?* It was built by prompting Claude Code, which wrote the SQL, PL/SQL and APEX source files
 and imported them.
