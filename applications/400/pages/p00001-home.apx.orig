@@ -1,0 +1,504 @@
+page 1 (
+    name: Home
+    alias: HOME
+    title: Control Tower
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+
+    region filters (
+        name: Filters
+        type: facetedSearch
+        source {
+            filteredRegion: @site-cards
+        }
+        layout {
+            sequence: 27
+            slot: body
+            columnSpan: 3
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+        settings {
+            showTotalRowCount: true
+        }
+
+        facet P1_COUNTRY (
+            type: checkboxGroup
+            label {
+                label: Country
+            }
+            lov {
+                type: distinctValues
+            }
+            layout {
+                sequence: 30
+            }
+            source {
+                databaseColumn: COUNTRY
+            }
+        )
+
+        facet P1_SITE_TYPE (
+            type: checkboxGroup
+            label {
+                label: Site type
+            }
+            lov {
+                type: distinctValues
+            }
+            layout {
+                sequence: 20
+            }
+            source {
+                databaseColumn: SITE_TYPE
+            }
+        )
+
+        facet P1_STATUS (
+            type: checkboxGroup
+            label {
+                label: Status
+            }
+            lov {
+                type: distinctValues
+            }
+            layout {
+                sequence: 10
+            }
+            source {
+                databaseColumn: STATUS
+            }
+        )
+
+    )
+
+    region kpi-tiles (
+        name: Key figures
+        type: cards
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select 10 as sort_order,
+                       'Total shipments' as label,
+                       to_char(count(*)) as kpi_value,
+                       sum(case when status = 'ON_TIME' then 1 else 0 end) || ' on time, '
+                           || sum(case when status = 'DELIVERED' then 1 else 0 end) || ' delivered' as description
+                  from shipments
+                union all
+                select 20,
+                       'Delayed',
+                       to_char(count(*)),
+                       'Shipments running late'
+                  from shipments
+                 where status = 'DELAYED'
+                union all
+                select 30,
+                       'Critical',
+                       to_char(count(*)),
+                       'Shipments needing action'
+                  from shipments
+                 where status = 'CRITICAL'
+                union all
+                select 40,
+                       'Value in transit',
+                       to_char(nvl(sum(value_amount), 0), 'FM999G999G999G990'),
+                       'Shipments not yet delivered'
+                  from shipments
+                 where status <> 'DELIVERED'
+                 order by sort_order
+                ```
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+        componentAppearance {
+            gridColumns: 4
+            cssClasses: ct-kpi-tiles
+        }
+        title {
+            column: KPI_VALUE
+        }
+        subtitle {
+            column: LABEL
+        }
+        body {
+            column: DESCRIPTION
+        }
+    )
+
+    region site-cards (
+        name: Sites
+        type: cards
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select site_id,
+                       name,
+                       site_type,
+                       country,
+                       initcap(site_type) || ' · ' || country as site_subtitle,
+                       nvl(status, 'NO_SHIPMENTS') as status,
+                       case nvl(status, 'NO_SHIPMENTS')
+                           when 'ON_TIME' then 'On time'
+                           when 'DELAYED' then 'Delayed'
+                           when 'CRITICAL' then 'Critical'
+                           when 'DELIVERED' then 'Delivered'
+                           else 'No shipments'
+                       end as status_label,
+                       lower(nvl(status, 'NO_SHIPMENTS')) as status_class,
+                       shipment_count,
+                       shipment_count || ' shipments' as shipment_text
+                  from ct_site_status_v
+                ```
+        }
+        layout {
+            sequence: 30
+            slot: body
+            startNewRow: false
+            columnSpan: 9
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+        componentAppearance {
+            gridColumns: 3
+        }
+        title {
+            column: NAME
+        }
+        subtitle {
+            column: SITE_SUBTITLE
+        }
+        body {
+            column: SHIPMENT_TEXT
+        }
+        iconAndBadge {
+            badgeColumn: STATUS_LABEL
+            badgeCssClasses: ct-badge--&STATUS_CLASS.
+        }
+        messages {
+            whenNoDataFound: No sites match these filters. Reset the filters to see all sites.
+        }
+    )
+
+    region status-donut (
+        name: Shipments by status
+        type: chart
+        layout {
+            sequence: 25
+            slot: body
+            columnSpan: 6
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+        chart {
+            type: donut
+        }
+        chartLayout {
+            height: 320
+        }
+        value {
+            format: decimal
+            decimalPlaces: 0
+        }
+
+        series shipments-by-status (
+            name: Shipments
+            execution {
+                sequence: 10
+            }
+            source {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    select status,
+                           case status
+                               when 'ON_TIME' then 'On time'
+                               when 'DELAYED' then 'Delayed'
+                               when 'CRITICAL' then 'Critical'
+                               else 'Delivered'
+                           end as status_label,
+                           count(*) as shipment_count,
+                           case status
+                               when 'ON_TIME' then 'var(--ct-status-on-time)'
+                               when 'DELAYED' then 'var(--ct-status-delayed)'
+                               when 'CRITICAL' then 'var(--ct-status-critical)'
+                               else 'var(--ct-status-delivered)'
+                           end as slice_color
+                      from shipments
+                     group by status
+                     order by case status
+                                  when 'CRITICAL' then 1
+                                  when 'DELAYED' then 2
+                                  when 'ON_TIME' then 3
+                                  else 4
+                              end
+                    ```
+            }
+            columnMapping {
+                label: STATUS_LABEL
+                value: SHIPMENT_COUNT
+            }
+            appearance {
+                color: &SLICE_COLOR.
+            }
+            link {
+                type: redirectThisApp
+                target: {
+                    page: 1
+                    items: {
+                        P1_STATUS: I&STATUS.
+                    }
+                    clearCache: 1
+                }
+            }
+            label {
+                show: true
+                displayAs: value
+            }
+        )
+
+    )
+
+    region value-by-eta-week (
+        name: Value by ETA week
+        type: chart
+        layout {
+            sequence: 26
+            slot: body
+            startNewRow: false
+            columnSpan: 6
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+        chart {
+            type: combination
+        }
+        chartLayout {
+            height: 320
+        }
+
+        series value-in-transit (
+            name: Value
+            type: line
+            execution {
+                sequence: 10
+            }
+            source {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    select to_char(trunc(eta, 'IW'), 'DD Mon YY') as eta_week,
+                           trunc(eta, 'IW') as week_start,
+                           sum(value_amount) as total_value
+                      from shipments
+                     where status <> 'DELIVERED'
+                     group by trunc(eta, 'IW')
+                     order by trunc(eta, 'IW')
+                    ```
+            }
+            columnMapping {
+                label: ETA_WEEK
+                value: TOTAL_VALUE
+            }
+            appearance {
+                color: var(--ct-brand)
+            }
+            line {
+                width: 3
+            }
+            marker {
+                show: false
+            }
+        )
+
+        axis x (
+            name: x
+            title: Week starting
+        )
+
+        axis y (
+            name: y
+            title: Value
+            value {
+                format: decimal
+                decimalPlaces: 0
+            }
+        )
+
+    )
+
+    button chat (
+        buttonName: CHAT
+        label: Assistant
+        layout {
+            sequence: 10
+            slot: afterLogo
+        }
+        appearance {
+            buttonTemplate: @/text-with-icon
+            templateOptions: [
+                #DEFAULT#
+                t-Button--iconLeft
+            ]
+            icon: fa-comments
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    button reset-filters (
+        buttonName: RESET_FILTERS
+        label: Reset filters
+        layout {
+            sequence: 20
+            region: @filters
+            slot: edit
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 1
+                clearCache: 1
+                action: resetRegions
+            }
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    button new-shipment (
+        buttonName: NEW_SHIPMENT
+        label: New shipment
+        layout {
+            sequence: 10
+            region: @status-donut
+            slot: edit
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 3
+            }
+        }
+        serverSideCondition {
+            type: functionBody
+            plsqlFunctionBody: return CT_SHIPMENT_API.is_manager;
+        }
+    )
+
+    dynamicAction open-assistant (
+        name: Open assistant
+        execution {
+            sequence: 5
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @chat
+        }
+
+        action show-assistant (
+            action: showAiAssistant
+            genAI {
+                agent: @ct-assistant
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    dynamicAction shipment-created (
+        name: Shipment created - refresh
+        execution {
+            sequence: 10
+        }
+        when {
+            event: custom
+            customEvent: ct-shipment-created
+            selectionType: jsExpression
+            javaScriptExpression: document
+        }
+
+        action refresh-donut (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @status-donut
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+        action refresh-key-figures (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @kpi-tiles
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+        action refresh-site-cards (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @site-cards
+            }
+            execution {
+                sequence: 40
+                fireOnInit: false
+            }
+        )
+
+        action refresh-value-chart (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @value-by-eta-week
+            }
+            execution {
+                sequence: 30
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)
+

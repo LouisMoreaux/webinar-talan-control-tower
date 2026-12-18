@@ -1,0 +1,36 @@
+authorization administration-rights (
+    name: Administration Rights
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody: return true;
+    }
+    error {
+        errorMessage: Insufficient privileges, user is not an Administrator
+    }
+)
+
+authorization manager (
+    name: manager
+    type: isInRoleOrGroup
+    settings {
+        names: Manager
+    }
+    error {
+        errorMessage: Only managers can do this.
+    }
+)
+
+authorization viewer (
+    name: viewer
+    type: isInRoleOrGroup
+    settings {
+        names: [
+            Viewer
+            Manager
+        ]
+    }
+    error {
+        errorMessage: You need the Viewer role to use Control Tower.
+    }
+)
+

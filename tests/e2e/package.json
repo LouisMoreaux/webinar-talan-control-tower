@@ -1,0 +1,11 @@
+{
+  "name": "control-tower-e2e",
+  "private": true,
+  "scripts": {
+    "test": "playwright test; status=$?; npm run --silent cleanup; exit $status",
+    "cleanup": "sql -S -name \"$CT_CONNECTION\" @cleanup.sql"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0"
+  }
+}

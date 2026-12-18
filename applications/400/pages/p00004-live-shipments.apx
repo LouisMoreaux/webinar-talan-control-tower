@@ -1,0 +1,657 @@
+page 4 (
+    name: Live Shipments
+    alias: LIVE-SHIPMENTS
+    title: Live Shipments
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    security {
+        authorizationScheme: @viewer
+    }
+    advanced {
+        enableDuplicatePageSubmissions: false
+    }
+
+    javaScript {
+        executeWhenPageLoads:
+            ```javascript
+            // Draw the shipment reference next to each point of the "Shipment references" layer.
+            // The map region has no text label option, so set a text layout on that layer.
+            (function () {
+                var region = apex.region("live-map");
+                var css = getComputedStyle(document.body);
+                function addLabels() {
+                    var map = region.getMapObject();
+                    var id = String(region.getLayerIdByName("Shipment references"));
+                    if (!map.getLayer(id) || map.getLayoutProperty(id, "text-field")) { return; }
+                    map.setLayoutProperty(id, "text-field", ["get", "content", ["get", "tooltip"]]);
+                    map.setLayoutProperty(id, "text-font", ["Metropolis Regular", "Noto Sans Regular"]);
+                    map.setLayoutProperty(id, "text-size", 11);
+                    map.setLayoutProperty(id, "text-anchor", "top");
+                    map.setLayoutProperty(id, "text-offset", [0, 0.3]);
+                    map.setLayoutProperty(id, "text-optional", true);
+                    map.setLayoutProperty(id, "text-overlap", "never");
+                    map.setPaintProperty(id, "text-color", css.getPropertyValue("--ut-body-text-color").trim());
+                    map.setPaintProperty(id, "text-halo-color", css.getPropertyValue("--ut-region-background-color").trim());
+                    map.setPaintProperty(id, "text-halo-width", 1.5);
+                }
+                // jQuery UI lower-cases widget event names, region.on() does not
+                region.widget().on("spatialmapinitialized", function () {
+                    region.getMapObject().on("idle", addLabels);
+                });
+            })();
+            ```
+    }
+
+    region filters (
+        name: Filters
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--hideHeader js-addHiddenHeadingRoleDesc
+            ]
+        }
+    )
+
+    region map (
+        name: Live Shipments
+        type: map
+        advanced {
+            htmlDomId: live-map
+        }
+        map {
+            height: 620
+        }
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--hideHeader js-addHiddenHeadingRoleDesc
+            ]
+        }
+        controls {
+            navigationBar: zoomAndCompass
+            navigationBarPosition: start
+            options: [
+                scaleBar
+                rectangleZoom
+            ]
+        }
+        initialPositionAndZoom {
+            type: basedOnSpatialResults
+        }
+        legend {
+            show: true
+            position: end
+        }
+        advanced {
+            htmlDomId: live-map
+        }
+        attributes {
+            messagesPosition: below
+        }
+
+        layer routes-delivered (
+            name: Routes Delivered
+            layerType: lines
+            layout {
+                sequence: 10
+            }
+            source {
+                location: localDatabase
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    select shipment_id,
+                           route_geojson,
+                           reference || ' - ' || origin_name || ' to ' || destination_name
+                               || ' - ' || status
+                               || ' - ETA ' || to_char(eta, 'YYYY-MM-DD')
+                               || ' - ' || carrier
+                               || ' - ' || to_char(value_amount, 'FM999G999G999G990') as tooltip_text
+                      from ct_shipment_routes_v
+                     where status = 'DELIVERED'
+                       and (:P4_STATUS is null or :P4_STATUS = 'DELIVERED')
+                    ```
+                pageItemsToSubmit: P4_STATUS
+            }
+            columnMapping {
+                geometryColumnDataType: geojson
+                geojsonColumn: ROUTE_GEOJSON
+                primaryKeyColumn: SHIPMENT_ID
+            }
+            appearance {
+                strokeStyle: solid
+                strokeColor: #5f6368
+                strokeWidth: 1.5
+            }
+            tooltip {
+                advancedFormatting: false
+                column: TOOLTIP_TEXT
+            }
+            legend {
+                show: true
+                advancedFormatting: false
+                enableToHide: true
+            }
+        )
+
+        layer routes-on-time (
+            name: Routes On time
+            layerType: lines
+            layout {
+                sequence: 20
+            }
+            source {
+                location: localDatabase
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    select shipment_id,
+                           route_geojson,
+                           reference || ' - ' || origin_name || ' to ' || destination_name
+                               || ' - ' || status
+                               || ' - ETA ' || to_char(eta, 'YYYY-MM-DD')
+                               || ' - ' || carrier
+                               || ' - ' || to_char(value_amount, 'FM999G999G999G990') as tooltip_text
+                      from ct_shipment_routes_v
+                     where status = 'ON_TIME'
+                       and (:P4_STATUS is null or :P4_STATUS = 'ON_TIME')
+                    ```
+                pageItemsToSubmit: P4_STATUS
+            }
+            columnMapping {
+                geometryColumnDataType: geojson
+                geojsonColumn: ROUTE_GEOJSON
+                primaryKeyColumn: SHIPMENT_ID
+            }
+            appearance {
+                strokeStyle: solid
+                strokeColor: #1e8e3e
+                strokeWidth: 3
+            }
+            tooltip {
+                advancedFormatting: false
+                column: TOOLTIP_TEXT
+            }
+            legend {
+                show: true
+                advancedFormatting: false
+                enableToHide: true
+            }
+        )
+
+        layer routes-delayed (
+            name: Routes Delayed
+            layerType: lines
+            layout {
+                sequence: 30
+            }
+            source {
+                location: localDatabase
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    select shipment_id,
+                           route_geojson,
+                           reference || ' - ' || origin_name || ' to ' || destination_name
+                               || ' - ' || status
+                               || ' - ETA ' || to_char(eta, 'YYYY-MM-DD')
+                               || ' - ' || carrier
+                               || ' - ' || to_char(value_amount, 'FM999G999G999G990') as tooltip_text
+                      from ct_shipment_routes_v
+                     where status = 'DELAYED'
+                       and (:P4_STATUS is null or :P4_STATUS = 'DELAYED')
+                    ```
+                pageItemsToSubmit: P4_STATUS
+            }
+            columnMapping {
+                geometryColumnDataType: geojson
+                geojsonColumn: ROUTE_GEOJSON
+                primaryKeyColumn: SHIPMENT_ID
+            }
+            appearance {
+                strokeStyle: solid
+                strokeColor: #b86e00
+                strokeWidth: 3
+            }
+            tooltip {
+                advancedFormatting: false
+                column: TOOLTIP_TEXT
+            }
+            legend {
+                show: true
+                advancedFormatting: false
+                enableToHide: true
+            }
+        )
+
+        layer routes-critical (
+            name: Routes Critical
+            layerType: lines
+            layout {
+                sequence: 40
+            }
+            source {
+                location: localDatabase
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    select shipment_id,
+                           route_geojson,
+                           reference || ' - ' || origin_name || ' to ' || destination_name
+                               || ' - ' || status
+                               || ' - ETA ' || to_char(eta, 'YYYY-MM-DD')
+                               || ' - ' || carrier
+                               || ' - ' || to_char(value_amount, 'FM999G999G999G990') as tooltip_text
+                      from ct_shipment_routes_v
+                     where status = 'CRITICAL'
+                       and (:P4_STATUS is null or :P4_STATUS = 'CRITICAL')
+                    ```
+                pageItemsToSubmit: P4_STATUS
+            }
+            columnMapping {
+                geometryColumnDataType: geojson
+                geojsonColumn: ROUTE_GEOJSON
+                primaryKeyColumn: SHIPMENT_ID
+            }
+            appearance {
+                strokeStyle: solid
+                strokeColor: #c5221f
+                strokeWidth: 4
+            }
+            tooltip {
+                advancedFormatting: false
+                column: TOOLTIP_TEXT
+            }
+            legend {
+                show: true
+                advancedFormatting: false
+                enableToHide: true
+            }
+        )
+
+        layer shipment-references (
+            name: Shipment references
+            layerType: points
+            layout {
+                sequence: 90
+            }
+            source {
+                location: localDatabase
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    select shipment_id,
+                           reference,
+                           label_lon,
+                           label_lat
+                      from ct_shipment_routes_v
+                     where (:P4_STATUS is null or status = :P4_STATUS)
+                    ```
+                pageItemsToSubmit: P4_STATUS
+            }
+            columnMapping {
+                geometryColumnDataType: longitudeLatitude
+                longitudeColumn: LABEL_LON
+                latitudeColumn: LABEL_LAT
+                primaryKeyColumn: SHIPMENT_ID
+            }
+            pointObjects {
+                style: svg
+                shape: circle
+                shapeScale: 0.5
+            }
+            appearance {
+                fillColor: #9aa0a6
+                strokeColor: #ffffff
+                strokeWidth: 1
+            }
+            tooltip {
+                advancedFormatting: false
+                column: REFERENCE
+            }
+            legend {
+                show: true
+                advancedFormatting: false
+                enableToHide: true
+            }
+        )
+
+        layer sites-no-shipments (
+            name: Site no shipments
+            layerType: points
+            layout {
+                sequence: 100
+            }
+            source {
+                location: localDatabase
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    select site_id,
+                           name,
+                           longitude,
+                           latitude,
+                           initcap(site_type) || ' - ' || shipment_count || ' shipments' as popup_text
+                      from ct_site_status_v
+                     where status is null
+                    ```
+            }
+            columnMapping {
+                geometryColumnDataType: longitudeLatitude
+                longitudeColumn: LONGITUDE
+                latitudeColumn: LATITUDE
+                primaryKeyColumn: SITE_ID
+            }
+            pointObjects {
+                style: svg
+                shape: circle
+                shapeScale: 1.2
+            }
+            appearance {
+                fillColor: #9aa0a6
+                strokeColor: #ffffff
+                strokeWidth: 1
+            }
+            tooltip {
+                advancedFormatting: false
+                column: NAME
+            }
+            infoWindow {
+                advancedFormatting: false
+                titleColumn: NAME
+                bodyColumn: POPUP_TEXT
+            }
+            legend {
+                show: true
+                advancedFormatting: false
+                enableToHide: true
+            }
+        )
+
+        layer sites-delivered (
+            name: Site delivered
+            layerType: points
+            layout {
+                sequence: 110
+            }
+            source {
+                location: localDatabase
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    select site_id,
+                           name,
+                           longitude,
+                           latitude,
+                           initcap(site_type) || ' - ' || shipment_count || ' shipments' as popup_text
+                      from ct_site_status_v
+                     where status = 'DELIVERED'
+                    ```
+            }
+            columnMapping {
+                geometryColumnDataType: longitudeLatitude
+                longitudeColumn: LONGITUDE
+                latitudeColumn: LATITUDE
+                primaryKeyColumn: SITE_ID
+            }
+            pointObjects {
+                style: svg
+                shape: circle
+                shapeScale: 1.2
+            }
+            appearance {
+                fillColor: #5f6368
+                strokeColor: #ffffff
+                strokeWidth: 1
+            }
+            tooltip {
+                advancedFormatting: false
+                column: NAME
+            }
+            infoWindow {
+                advancedFormatting: false
+                titleColumn: NAME
+                bodyColumn: POPUP_TEXT
+            }
+            legend {
+                show: true
+                advancedFormatting: false
+                enableToHide: true
+            }
+        )
+
+        layer sites-on-time (
+            name: Site on time
+            layerType: points
+            layout {
+                sequence: 120
+            }
+            source {
+                location: localDatabase
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    select site_id,
+                           name,
+                           longitude,
+                           latitude,
+                           initcap(site_type) || ' - ' || shipment_count || ' shipments' as popup_text
+                      from ct_site_status_v
+                     where status = 'ON_TIME'
+                    ```
+            }
+            columnMapping {
+                geometryColumnDataType: longitudeLatitude
+                longitudeColumn: LONGITUDE
+                latitudeColumn: LATITUDE
+                primaryKeyColumn: SITE_ID
+            }
+            pointObjects {
+                style: svg
+                shape: circle
+                shapeScale: 1.2
+            }
+            appearance {
+                fillColor: #1e8e3e
+                strokeColor: #ffffff
+                strokeWidth: 1
+            }
+            tooltip {
+                advancedFormatting: false
+                column: NAME
+            }
+            infoWindow {
+                advancedFormatting: false
+                titleColumn: NAME
+                bodyColumn: POPUP_TEXT
+            }
+            legend {
+                show: true
+                advancedFormatting: false
+                enableToHide: true
+            }
+        )
+
+        layer sites-delayed (
+            name: Site delayed
+            layerType: points
+            layout {
+                sequence: 130
+            }
+            source {
+                location: localDatabase
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    select site_id,
+                           name,
+                           longitude,
+                           latitude,
+                           initcap(site_type) || ' - ' || shipment_count || ' shipments' as popup_text
+                      from ct_site_status_v
+                     where status = 'DELAYED'
+                    ```
+            }
+            columnMapping {
+                geometryColumnDataType: longitudeLatitude
+                longitudeColumn: LONGITUDE
+                latitudeColumn: LATITUDE
+                primaryKeyColumn: SITE_ID
+            }
+            pointObjects {
+                style: svg
+                shape: circle
+                shapeScale: 1.2
+            }
+            appearance {
+                fillColor: #b86e00
+                strokeColor: #ffffff
+                strokeWidth: 1
+            }
+            tooltip {
+                advancedFormatting: false
+                column: NAME
+            }
+            infoWindow {
+                advancedFormatting: false
+                titleColumn: NAME
+                bodyColumn: POPUP_TEXT
+            }
+            legend {
+                show: true
+                advancedFormatting: false
+                enableToHide: true
+            }
+        )
+
+        layer sites-critical (
+            name: Site critical
+            layerType: points
+            layout {
+                sequence: 140
+            }
+            source {
+                location: localDatabase
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    select site_id,
+                           name,
+                           longitude,
+                           latitude,
+                           initcap(site_type) || ' - ' || shipment_count || ' shipments' as popup_text
+                      from ct_site_status_v
+                     where status = 'CRITICAL'
+                    ```
+            }
+            columnMapping {
+                geometryColumnDataType: longitudeLatitude
+                longitudeColumn: LONGITUDE
+                latitudeColumn: LATITUDE
+                primaryKeyColumn: SITE_ID
+            }
+            pointObjects {
+                style: svg
+                shape: circle
+                shapeScale: 1.2
+            }
+            appearance {
+                fillColor: #c5221f
+                strokeColor: #ffffff
+                strokeWidth: 1
+            }
+            tooltip {
+                advancedFormatting: false
+                column: NAME
+            }
+            infoWindow {
+                advancedFormatting: false
+                titleColumn: NAME
+                bodyColumn: POPUP_TEXT
+            }
+            legend {
+                show: true
+                advancedFormatting: false
+                enableToHide: true
+            }
+        )
+
+    )
+
+    pageItem P4_STATUS (
+        type: selectList
+        label {
+            label: Status
+            alignment: right
+        }
+        lov {
+            type: sqlQuery
+            displayNullValue: true
+            nullDisplayValue: All statuses
+            sqlQuery:
+                ```sql
+                select 'On time' d, 'ON_TIME' r from dual
+                union all select 'Delayed', 'DELAYED' from dual
+                union all select 'Critical', 'CRITICAL' from dual
+                union all select 'Delivered', 'DELIVERED' from dual
+                ```
+        }
+        layout {
+            sequence: 10
+            region: @filters
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        sessionState {
+            storage: request
+        }
+    )
+
+    dynamicAction refresh-map (
+        name: Refresh map on status change
+        execution {
+            sequence: 10
+        }
+        security {
+            authorizationScheme: @viewer
+        }
+        when {
+            event: change
+            selectionType: items
+            items: [
+                P4_STATUS
+            ]
+        }
+
+        action refresh-map-action (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @map
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+
+    )
+
+)

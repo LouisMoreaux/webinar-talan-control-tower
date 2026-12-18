@@ -1,0 +1,242 @@
+page 2 (
+    name: Shipments
+    alias: SHIPMENTS
+    title: Shipments
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    security {
+        authorizationScheme: @viewer
+    }
+    advanced {
+        enableDuplicatePageSubmissions: false
+    }
+
+    region shipments (
+        name: Shipments
+        type: interactiveReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery: select s.reference, o.name origin_site, d.name destination_site, lower(s.status) status_code, s.status, s.eta, s.value_amount, s.carrier from shipments s join sites o on o.site_id = s.origin_site_id join sites d on d.site_id = s.destination_site_id
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: #DEFAULT#
+        }
+        performance {
+            maxRowsToProcess: 999
+        }
+        advanced {
+            savedReportMappingIdentifier: 15360806938834392
+        }
+
+        column CARRIER (
+            type: plainText
+            heading {
+                heading: Carrier
+            }
+            layout {
+                sequence: 70
+            }
+            source {
+                dataType: varchar2
+            }
+            advanced {
+                endUserAlias: H
+            }
+        )
+
+        column DESTINATION_SITE (
+            type: plainText
+            heading {
+                heading: Destination
+            }
+            layout {
+                sequence: 30
+            }
+            source {
+                dataType: varchar2
+            }
+            advanced {
+                endUserAlias: C
+            }
+        )
+
+        column ETA (
+            type: plainText
+            heading {
+                heading: ETA
+            }
+            layout {
+                sequence: 50
+            }
+            source {
+                dataType: date
+            }
+            advanced {
+                endUserAlias: F
+            }
+        )
+
+        column ORIGIN_SITE (
+            type: plainText
+            heading {
+                heading: Origin
+            }
+            layout {
+                sequence: 20
+            }
+            source {
+                dataType: varchar2
+            }
+            advanced {
+                endUserAlias: B
+            }
+        )
+
+        column REFERENCE (
+            type: plainText
+            heading {
+                heading: Reference
+            }
+            layout {
+                sequence: 10
+            }
+            source {
+                dataType: varchar2
+            }
+            advanced {
+                endUserAlias: A
+            }
+        )
+
+        column STATUS (
+            type: plainText
+            heading {
+                heading: Status
+            }
+            layout {
+                sequence: 40
+            }
+            source {
+                dataType: varchar2
+            }
+            advanced {
+                endUserAlias: E
+            }
+        )
+
+        column STATUS_CODE (
+            type: hidden
+            heading {
+                heading: Status code
+            }
+            layout {
+                sequence: 35
+            }
+            source {
+                dataType: varchar2
+            }
+            advanced {
+                endUserAlias: D
+            }
+        )
+
+        column VALUE_AMOUNT (
+            type: plainText
+            heading {
+                heading: Value
+            }
+            layout {
+                sequence: 60
+            }
+            source {
+                dataType: number
+            }
+            advanced {
+                endUserAlias: G
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+
+        savedReport primary (
+            visibility: primaryDefault
+            view {
+                rowsPerPage: 50
+            }
+
+            displayColumn CARRIER (
+                sequence: 8
+            )
+
+            displayColumn DESTINATION_SITE (
+                sequence: 3
+            )
+
+            displayColumn ETA (
+                sequence: 6
+            )
+
+            displayColumn ORIGIN_SITE (
+                sequence: 2
+            )
+
+            displayColumn REFERENCE (
+                sequence: 1
+            )
+
+            displayColumn STATUS (
+                sequence: 5
+            )
+
+            displayColumn STATUS_CODE (
+                sequence: 4
+            )
+
+            displayColumn VALUE_AMOUNT (
+                sequence: 7
+            )
+
+        )
+
+    )
+
+    button new-shipment (
+        buttonName: NEW_SHIPMENT
+        label: New shipment
+        layout {
+            sequence: 10
+            slot: afterLogo
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: redirectThisApp
+            target: {
+                page: 3
+            }
+        }
+        security {
+            authorizationScheme: @manager
+        }
+        serverSideCondition {
+            type: functionBody
+            plsqlFunctionBody: return CT_SHIPMENT_API.is_manager;
+        }
+    )
+
+)
+

@@ -1,0 +1,228 @@
+page 3 (
+    name: Shipment form
+    alias: SHIPMENT-FORM
+    title: New shipment
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    security {
+        authorizationScheme: @manager
+    }
+    advanced {
+        enableDuplicatePageSubmissions: false
+    }
+
+    region shipment-form (
+        name: New shipment
+        type: form
+        source {
+            location: localDatabase
+            tableName: SHIPMENTS
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P3_CARRIER (
+        type: textField
+        label {
+            label: Carrier
+            alignment: right
+        }
+        layout {
+            sequence: 50
+            region: @shipment-form
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        sessionState {
+            storage: request
+        }
+    )
+
+    pageItem P3_DESTINATION (
+        type: selectList
+        label {
+            label: Destination
+            alignment: right
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery: select name d, name r from sites order by name
+        }
+        layout {
+            sequence: 20
+            region: @shipment-form
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        sessionState {
+            storage: request
+        }
+    )
+
+    pageItem P3_ETA (
+        type: datePicker
+        label {
+            label: ETA
+            alignment: right
+        }
+        layout {
+            sequence: 40
+            region: @shipment-form
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        sessionState {
+            storage: request
+        }
+    )
+
+    pageItem P3_ORIGIN (
+        type: selectList
+        label {
+            label: Origin
+            alignment: right
+        }
+        lov {
+            type: sqlQuery
+            sqlQuery: select name d, name r from sites order by name
+        }
+        layout {
+            sequence: 10
+            region: @shipment-form
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        sessionState {
+            storage: request
+        }
+    )
+
+    pageItem P3_VALUE (
+        type: numberField
+        label {
+            label: Value
+            alignment: right
+        }
+        layout {
+            sequence: 30
+            region: @shipment-form
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        sessionState {
+            storage: request
+        }
+    )
+
+    button create (
+        buttonName: CREATE
+        label: Create shipment
+        layout {
+            sequence: 10
+            region: @shipment-form
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    validation origin-differs (
+        name: Origin differs from destination
+        execution {
+            sequence: 7
+        }
+        validation {
+            plsqlExpression: :P3_ORIGIN is null or :P3_DESTINATION is null or :P3_ORIGIN <> :P3_DESTINATION
+        }
+        error {
+            errorMessage: Origin and destination must be different sites.
+        }
+    )
+
+    validation value-positive (
+        name: Value must be positive
+        execution {
+            sequence: 5
+        }
+        validation {
+            plsqlExpression: :P3_VALUE is null or :P3_VALUE > 0
+        }
+        error {
+            errorMessage: Enter a shipment value greater than zero.
+        }
+    )
+
+    process create-shipment (
+        name: Create shipment
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                <<create_shipment>>
+                declare
+                    l_reference varchar2(4000);
+                begin
+                    l_reference := CT_SHIPMENT_API.create_shipment(
+                        p_origin      => :P3_ORIGIN,
+                        p_destination => :P3_DESTINATION,
+                        p_value       => :P3_VALUE,
+                        p_eta         => :P3_ETA,
+                        p_carrier     => :P3_CARRIER);
+                    apex_application.g_print_success_message := 'Shipment ' || l_reference || ' created.';
+                end create_shipment;
+                ```
+        }
+        execution {
+            sequence: 10
+        }
+        advanced {
+            executionMappingIdentifier: 14400000000000001
+        }
+    )
+
+    branch (
+        name: Back to shipments
+        execution {
+            sequence: 10
+        }
+        behavior {
+            target: {
+                page: 2
+            }
+        }
+    )
+
+)
+

@@ -1,0 +1,70 @@
+app CONTROL-TOWER (
+    name: Control Tower
+    genAI {
+        service: @oci-generative-ai
+    }
+    logo {
+        type: image
+        imageUrl: #APP_FILES#images/control-tower-logo.png
+    }
+    navigation {
+        homeUrl: {
+            page: 1
+        }
+        loginUrl: {
+            page: LOGIN
+        }
+    }
+    navigationMenu {
+        listTemplate: @/top-navigation-menu
+        templateOptions: #DEFAULT#
+        listPosition: top
+        list: @navigation-menu
+    }
+    navigationBar {
+        list: @navigation-bar
+        listTemplate: @/navigation-bar
+        templateOptions: #DEFAULT#
+    }
+    userInterface {
+        currentTheme: @universal-theme
+        globalPage: 0
+        addBuiltWithApexToFooter: false
+    }
+    appFormatMasks {
+        date: DS
+        timestamp: DS
+        timestampTimeZone: DS
+    }
+    css {
+        fileUrls: #APP_FILES#css/control-tower.css?v=#APP_VERSION#
+    }
+    authentication {
+        scheme: @oracle-apex-accounts
+    }
+    authorization {
+        scheme: @viewer
+    }
+    sessionManagement {
+        maxSessionIdleTime: 3600
+        maxSessionLength: 28800
+    }
+    errorHandling {
+        defaultDisplayLocation: inlineWithFieldAndInNotification
+        errorHandlingFunctionName: CT_ERROR.HANDLE
+    }
+    runtime {
+        allowFeedback: true
+    }
+    advanced {
+        faviconHtml: <link rel="icon" href="#APP_FILES#images/control-tower-icon.jpg" type="image/jpeg">
+    }
+
+    substitution APP_NAME (
+        value {
+            staticValue: Control Tower
+        }
+    )
+
+)
+

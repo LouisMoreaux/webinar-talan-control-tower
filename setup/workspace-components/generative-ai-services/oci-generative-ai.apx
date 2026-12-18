@@ -1,0 +1,23 @@
+genAIService oci-generative-ai (
+    name: OCI Generative AI
+    provider: ociGenAI
+    ociGenAI {
+        compartmentId: <your-compartment-ocid>
+        servingMode: onDemand
+    }
+    endpointUrl {
+        url: https://inference.generativeai.<your-region>.oci.oraclecloud.com
+    }
+    authentication {
+        credentials: @credentials-for-oci-generative-ai
+    }
+    appBuilder {
+        usedByAppBuilder: true
+        defaultForNewApps: true
+    }
+    advanced {
+        modelName: openai.gpt-oss-120b
+        providerApi: generic
+    }
+)
+

@@ -1,0 +1,286 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
+
+:root {
+    --a-base-font-family: Inter, -apple-system, "Helvetica Neue", "Segoe UI", sans-serif;
+    --ut-body-font-family: var(--a-base-font-family);
+
+    --ct-status-on-time: #1e8e3e;
+    --ct-status-on-time-bg: #e6f4ea;
+    --ct-status-delayed: #b86e00;
+    --ct-status-delayed-bg: #fef3e0;
+    --ct-status-critical: #c5221f;
+    --ct-status-critical-bg: #fce8e6;
+    --ct-status-delivered: #5f6368;
+    --ct-status-delivered-bg: #eceff1;
+
+    --ct-nav-background: #f7f7f7;
+    --ct-nav-text: #222222;
+    --ct-nav-text-muted: #717171;
+    --ct-border: #dddddd;
+    --ct-surface: #ffffff;
+    --ct-brand: #e61e4d;
+    --ct-brand-hover: #d70466;
+    --ct-brand-pressed: #bd1e59;
+    --ct-disabled-bg: #f2f2f2;
+    --ct-disabled-text: #b0b0b0;
+    --ct-radius: 8px;
+    --ct-radius-card: 12px;
+    --ct-content-max-width: 1200px;
+    --ct-space: 24px;
+
+    --ut-body-background-color: var(--ct-surface);
+    --ut-body-content-max-width: var(--ct-content-max-width);
+
+    --ut-header-background-color: var(--ct-nav-background);
+    --ut-header-text-color: var(--ct-nav-text);
+    --ut-header-border-color: var(--ct-border);
+    --ut-header-box-shadow: none;
+    --ut-header-menubar-background-color: var(--ct-nav-background);
+    --ut-header-menubar-item-text-color: var(--ct-nav-text-muted);
+    --ut-header-menubar-item-hover-background-color: transparent;
+    --ut-header-menubar-item-hover-text-color: var(--ct-nav-text);
+    --ut-header-menubar-item-current-background-color: transparent;
+    --ut-header-menubar-item-current-text-color: var(--ct-nav-text);
+    --ut-header-menubar-item-border-color: transparent;
+
+    --ut-region-background-color: var(--ct-surface);
+    --ut-region-border-color: var(--ct-border);
+    --ut-region-border-width: 1px;
+    --ut-region-border-radius: var(--ct-radius-card);
+    --ut-region-box-shadow: none;
+    --ut-region-margin: var(--ct-space);
+
+    --a-cv-border-color: var(--ct-border);
+    --a-cv-border-radius: var(--ct-radius-card);
+    --a-cv-grid-gap: var(--ct-space);
+}
+
+/* Top navigation */
+.t-Header {
+    background-color: var(--ct-nav-background);
+    border-bottom: 1px solid var(--ct-border);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+.t-Header-logo-link img,
+.t-Header-logo img {
+    max-height: 40px;
+    width: auto;
+}
+
+@media (min-width: 641px) {
+    .t-Header {
+        display: grid;
+        grid-template-columns: 1fr minmax(480px, auto) 1fr;
+        align-items: center;
+        padding-inline: var(--ct-space);
+    }
+
+    .t-Header-branding {
+        display: contents;
+    }
+
+    .t-Header-logo {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    .t-Header-nav {
+        grid-column: 2;
+        grid-row: 1;
+    }
+
+    .t-Header {
+        position: relative;
+    }
+
+    .t-Header-logo .t-Button {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        --a-button-border-color: transparent;
+        --a-button-hover-border-color: transparent;
+        --a-button-active-border-color: transparent;
+        --a-button-background-color: transparent;
+        --a-button-hover-background-color: transparent;
+        --a-button-active-background-color: transparent;
+        --a-button-focus-border-color: transparent;
+        border: 0;
+        box-shadow: none;
+        right: 170px;
+    }
+
+    .t-Header-navBar {
+        grid-column: 3;
+        grid-row: 1;
+        justify-self: end;
+    }
+}
+
+.t-Header-nav .a-MenuBar-label {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding-block: 8px 6px;
+    border-bottom: 2px solid transparent;
+    font-weight: 600;
+}
+
+.t-Header-nav .a-Menu--current > .a-MenuBar-label {
+    border-bottom-color: var(--ct-nav-text);
+}
+
+.t-Header-nav .a-MenuBar-label::before {
+    content: "";
+    width: 32px;
+    height: 32px;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: contain;
+    opacity: 0.7;
+}
+
+.t-Header-nav .a-MenuBar-label:hover::before,
+.t-Header-nav .a-Menu--current > .a-MenuBar-label::before {
+    opacity: 1;
+}
+
+/* The menu bar renders no icon element, so each item gets its icon by position */
+#t_MenuNav_0i::before { background-image: url("../images/nav-home.png"); }
+#t_MenuNav_1i::before { background-image: url("../images/nav-live.png"); }
+#t_MenuNav_2i::before { background-image: url("../images/nav-shipment.png"); }
+#t_MenuNav_3i::before { background-image: url("../images/nav-sites.png"); }
+
+/* Page layout */
+.t-Body-content,
+.t-Body-contentInner {
+    background-color: var(--ct-surface);
+}
+
+.t-Body-contentInner {
+    max-width: var(--ct-content-max-width);
+    margin-inline: auto;
+    padding: var(--ct-space);
+}
+
+/* Regions: slim light border, no shadow */
+.t-Region,
+.t-IRR-region {
+    background-color: var(--ct-surface);
+    border: 1px solid var(--ct-border);
+    border-radius: var(--ct-radius-card);
+    box-shadow: none;
+}
+
+.t-Region--hideHeader.t-Region--noBorder {
+    border: 0;
+}
+
+/* Key figures cards: no shadow */
+.ct-kpi-tiles .a-CardView-item,
+.ct-kpi-tiles .a-CardView {
+    box-shadow: none;
+}
+
+.ct-kpi-tiles .a-CardView-headerBody {
+    display: flex;
+    flex-direction: column-reverse;
+}
+
+.ct-kpi-tiles .a-CardView-title {
+    color: var(--ct-brand);
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.ct-kpi-tiles .a-CardView-body {
+    border-top: 0;
+    padding-top: 0;
+    color: var(--ct-nav-text-muted);
+}
+
+.ct-kpi-tiles .a-CardView-subTitle {
+    color: var(--ct-nav-text-muted);
+    font-size: 0.875rem;
+}
+
+/* Buttons */
+.t-Button {
+    --a-button-border-radius: var(--ct-radius);
+    --a-button-background-color: var(--ct-surface);
+    --a-button-border-color: var(--ct-nav-text);
+    --a-button-text-color: var(--ct-nav-text);
+    --a-button-hover-background-color: var(--ct-nav-background);
+    --a-button-hover-border-color: var(--ct-nav-text);
+    --a-button-hover-text-color: var(--ct-nav-text);
+    --a-button-active-background-color: var(--ct-border);
+    --a-button-active-border-color: var(--ct-nav-text);
+    --a-button-active-text-color: var(--ct-nav-text);
+    --a-button-box-shadow: none;
+    --a-button-hover-shadow: none;
+    --a-button-active-shadow: none;
+    border-radius: var(--ct-radius);
+    font-weight: 600;
+}
+
+.t-Button--hot {
+    --a-button-background-color: var(--ct-brand);
+    --a-button-border-color: var(--ct-brand);
+    --a-button-text-color: var(--ct-surface);
+    --a-button-hover-background-color: var(--ct-brand-hover);
+    --a-button-hover-border-color: var(--ct-brand-hover);
+    --a-button-hover-text-color: var(--ct-surface);
+    --a-button-active-background-color: var(--ct-brand-pressed);
+    --a-button-active-border-color: var(--ct-brand-pressed);
+    --a-button-active-text-color: var(--ct-surface);
+}
+
+.t-Button:disabled,
+.t-Button.is-disabled {
+    background-color: var(--ct-disabled-bg);
+    border-color: var(--ct-disabled-bg);
+    color: var(--ct-disabled-text);
+    box-shadow: none;
+}
+
+
+.ct-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--ct-status-delivered);
+    background: var(--ct-status-delivered-bg);
+}
+
+.ct-badge--on_time {
+    color: var(--ct-status-on-time);
+    background: var(--ct-status-on-time-bg);
+}
+
+.ct-badge--delayed {
+    color: var(--ct-status-delayed);
+    background: var(--ct-status-delayed-bg);
+}
+
+.ct-badge--critical {
+    color: var(--ct-status-critical);
+    background: var(--ct-status-critical-bg);
+}
+
+.ct-badge--delivered {
+    color: var(--ct-status-delivered);
+    background: var(--ct-status-delivered-bg);
+}
+
+/* Status pills on the site cards */
+.a-CardView-badge[class*="ct-badge--"] {
+    padding: 2px 12px;
+    border-radius: 999px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    text-transform: none;
+}

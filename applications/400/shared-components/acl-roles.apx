@@ -1,0 +1,8 @@
+role manager (
+    name: Manager
+)
+
+role viewer (
+    name: Viewer
+)
+

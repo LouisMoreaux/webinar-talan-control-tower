@@ -1,0 +1,4 @@
+.tmp/
+.env
+# Copy of the workspace-level APEX components, from the export (AGENTS.md)
+applications/400/workspace-components/

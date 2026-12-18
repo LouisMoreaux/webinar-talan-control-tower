@@ -1,0 +1,202 @@
+page 5 (
+    name: Sites
+    alias: SITES
+    title: Sites
+    appearance {
+        pageTemplate: @/left-side-column
+        templateOptions: #DEFAULT#
+    }
+    security {
+        authorizationScheme: @viewer
+    }
+    advanced {
+        enableDuplicatePageSubmissions: false
+    }
+
+    region site-cards (
+        name: Sites
+        type: cards
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                select site_id,
+                       name,
+                       initcap(site_type) || ' - ' || country as site_detail,
+                       latitude || ', ' || longitude as coordinates,
+                       nvl(status, 'NO_SHIPMENTS') as status,
+                       shipment_count || ' shipments' as shipment_text,
+                       site_type,
+                       country
+                  from ct_site_status_v
+                ```
+        }
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+        title {
+            column: NAME
+        }
+        subtitle {
+            column: SITE_DETAIL
+        }
+        body {
+            column: SHIPMENT_TEXT
+        }
+        secondaryBody {
+            column: COORDINATES
+        }
+        iconAndBadge {
+            badgeColumn: STATUS
+        }
+        componentAppearance {
+            layout: grid
+            gridColumns: 3
+        }
+        messages {
+            whenNoDataFound: No sites match your search. Clear the search to see all sites.
+        }
+
+        action edit (
+            type: button
+            label: Edit
+            layout {
+                sequence: 10
+            }
+            behavior {
+                type: redirectThisApp
+                target: {
+                    page: 6
+                    items: {
+                        P6_SITE_ID: &SITE_ID.
+                    }
+                    clearCache: 6
+                }
+            }
+            security {
+                authorizationScheme: @manager
+            }
+            serverSideCondition {
+                type: functionBody
+                plsqlFunctionBody: return CT_SHIPMENT_API.is_manager;
+            }
+        )
+    )
+
+    region filters (
+        name: Filters
+        type: facetedSearch
+        source {
+            filteredRegion: @site-cards
+        }
+        layout {
+            sequence: 10
+            slot: leftColumn
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--hideHeader js-addHiddenHeadingRoleDesc
+            ]
+        }
+        settings {
+            showTotalRowCount: true
+        }
+
+        facet P5_SEARCH (
+            type: search
+            label {
+                label: Search
+            }
+            layout {
+                sequence: 5
+            }
+            source {
+                dbColumns: NAME,COUNTRY
+            }
+        )
+
+        facet P5_STATUS (
+            type: checkboxGroup
+            label {
+                label: Status
+            }
+            lov {
+                type: distinctValues
+            }
+            layout {
+                sequence: 10
+            }
+            source {
+                databaseColumn: STATUS
+            }
+        )
+
+        facet P5_SITE_TYPE (
+            type: checkboxGroup
+            label {
+                label: Site type
+            }
+            lov {
+                type: distinctValues
+            }
+            layout {
+                sequence: 20
+            }
+            source {
+                databaseColumn: SITE_TYPE
+            }
+        )
+
+        facet P5_COUNTRY (
+            type: checkboxGroup
+            label {
+                label: Country
+            }
+            lov {
+                type: distinctValues
+            }
+            layout {
+                sequence: 30
+            }
+            source {
+                databaseColumn: COUNTRY
+            }
+        )
+    )
+
+    dynamicAction refresh-after-edit (
+        name: Refresh sites after edit
+        execution {
+            sequence: 10
+        }
+        security {
+            authorizationScheme: @viewer
+        }
+        when {
+            event: apexafterclosedialog
+            selectionType: region
+            region: @site-cards
+        }
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @site-cards
+            }
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+    )
+
+)

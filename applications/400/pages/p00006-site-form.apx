@@ -1,0 +1,427 @@
+page 6 (
+    name: Site form
+    alias: SITE-FORM
+    title: Edit site
+    appearance {
+        pageMode: modalDialog
+        dialogTemplate: @/drawer
+    }
+    dialog {
+        chained: false
+        resizable: false
+    }
+    security {
+        authorizationScheme: @manager
+        pageAccessProtection: argumentsMustHaveChecksum
+    }
+    advanced {
+        enableDuplicatePageSubmissions: false
+    }
+
+    region buttons (
+        name: Buttons
+        type: staticContent
+        layout {
+            sequence: 20
+            slot: dialogFooter
+        }
+        appearance {
+            template: @/buttons-container
+            templateOptions: #DEFAULT#
+        }
+        settings {
+            outputAs: text
+        }
+    )
+
+    region site-form (
+        name: Site
+        type: form
+        source {
+            location: localDatabase
+            tableName: SITES
+        }
+        layout {
+            sequence: 10
+            slot: contentBody
+        }
+        appearance {
+            template: @/blank-with-attributes
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P6_SITE_ID (
+        type: hidden
+        layout {
+            sequence: 10
+            region: @site-form
+            slot: regionBody
+        }
+        source {
+            formRegion: @site-form
+            column: SITE_ID
+            dataType: number
+            primaryKey: true
+        }
+        security {
+            sessionStateProtection: checksumRequiredSessionLevel
+        }
+    )
+
+    pageItem P6_NAME (
+        type: textField
+        label {
+            label: Name
+            alignment: right
+        }
+        layout {
+            sequence: 20
+            region: @site-form
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        validation {
+            maxLength: 100
+        }
+        source {
+            formRegion: @site-form
+            column: NAME
+            dataType: varchar2
+        }
+    )
+
+    pageItem P6_SITE_TYPE (
+        type: selectList
+        label {
+            label: Type
+            alignment: right
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC2:Port;PORT,Warehouse;WAREHOUSE
+            displayExtraValues: false
+            displayNullValue: false
+        }
+        layout {
+            sequence: 30
+            region: @site-form
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @site-form
+            column: SITE_TYPE
+            dataType: varchar2
+        }
+    )
+
+    pageItem P6_COUNTRY (
+        type: textField
+        label {
+            label: Country
+            alignment: right
+        }
+        layout {
+            sequence: 40
+            region: @site-form
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @site-form
+            column: COUNTRY
+            dataType: varchar2
+        }
+    )
+
+    pageItem P6_LATITUDE (
+        type: numberField
+        label {
+            label: Latitude
+            alignment: right
+        }
+        layout {
+            sequence: 50
+            region: @site-form
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @site-form
+            column: LATITUDE
+            dataType: number
+        }
+    )
+
+    pageItem P6_LONGITUDE (
+        type: numberField
+        label {
+            label: Longitude
+            alignment: right
+        }
+        layout {
+            sequence: 60
+            region: @site-form
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/required-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            formRegion: @site-form
+            column: LONGITUDE
+            dataType: number
+        }
+    )
+
+    pageItem P6_STATUS (
+        type: displayOnly
+        label {
+            label: Status
+            alignment: right
+        }
+        layout {
+            sequence: 70
+            region: @site-form
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            used: always
+        }
+    )
+
+    pageItem P6_SHIPMENT_COUNT (
+        type: displayOnly
+        label {
+            label: Shipments
+            alignment: right
+        }
+        layout {
+            sequence: 80
+            region: @site-form
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+        source {
+            used: always
+        }
+    )
+
+    button cancel (
+        buttonName: CANCEL
+        label: Cancel
+        layout {
+            sequence: 10
+            region: @buttons
+            slot: close
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    button save (
+        buttonName: SAVE
+        label: Save
+        layout {
+            sequence: 30
+            region: @buttons
+            slot: next
+        }
+        appearance {
+            buttonTemplate: @/text
+            hot: true
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: submitPage
+            warnOnUnsavedChanges: doNotCheck
+        }
+    )
+
+    validation latitude-range (
+        name: Latitude in range
+        execution {
+            sequence: 10
+        }
+        validation {
+            plsqlExpression: :P6_LATITUDE is null or :P6_LATITUDE between -90 and 90
+        }
+        error {
+            errorMessage: Latitude must be between -90 and 90.
+            displayLocation: inlineWithField
+            associatedItem: @P6_LATITUDE
+        }
+    )
+
+    validation longitude-range (
+        name: Longitude in range
+        execution {
+            sequence: 20
+        }
+        validation {
+            plsqlExpression: :P6_LONGITUDE is null or :P6_LONGITUDE between -180 and 180
+        }
+        error {
+            errorMessage: Longitude must be between -180 and 180.
+            displayLocation: inlineWithField
+            associatedItem: @P6_LONGITUDE
+        }
+    )
+
+    dynamicAction cancel-dialog (
+        name: Cancel Dialog
+        execution {
+            sequence: 10
+        }
+        security {
+            authorizationScheme: @viewer
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @cancel
+        }
+
+        action native-dialog-cancel (
+            action: cancelDialog
+            execution {
+                sequence: 10
+                fireOnInit: false
+            }
+        )
+    )
+
+    process initialize-form-site (
+        name: Initialize form Site
+        type: formInitialization
+        formRegion: @site-form
+        execution {
+            sequence: 10
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 14600000000000001
+        }
+    )
+
+    process load-site-status (
+        name: Load site status
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                <<load_site_status>>
+                begin
+                    select nvl(status, 'NO_SHIPMENTS'), shipment_count
+                      into :P6_STATUS, :P6_SHIPMENT_COUNT
+                      from ct_site_status_v
+                     where site_id = :P6_SITE_ID;
+                exception
+                    when no_data_found then null;
+                end load_site_status;
+                ```
+        }
+        execution {
+            sequence: 20
+            point: beforeHeader
+        }
+        advanced {
+            executionMappingIdentifier: 14600000000000002
+        }
+    )
+
+    process save-site (
+        name: Save site
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                <<save_site>>
+                begin
+                    CT_SHIPMENT_API.update_site(
+                        p_site_id   => :P6_SITE_ID,
+                        p_name      => :P6_NAME,
+                        p_site_type => :P6_SITE_TYPE,
+                        p_country   => :P6_COUNTRY,
+                        p_latitude  => :P6_LATITUDE,
+                        p_longitude => :P6_LONGITUDE);
+                exception
+                    when CT_SHIPMENT_API.e_not_manager
+                      or CT_SHIPMENT_API.e_invalid_site then
+                        apex_debug.warn(
+                            p_message => 'update_site rejected: %s %s',
+                            p0        => sqlerrm,
+                            p1        => dbms_utility.format_error_backtrace);
+                        apex_error.add_error(
+                            p_message          => regexp_replace(
+                                                    srcstr     => sqlerrm,
+                                                    pattern    => '^ORA-200[0-9]{2}: ?',
+                                                    replacestr => ''),
+                            p_display_location => apex_error.c_inline_in_notification);
+                end save_site;
+                ```
+        }
+        execution {
+            sequence: 10
+        }
+        serverSideCondition {
+            type: request=Value
+            value: SAVE
+        }
+        advanced {
+            executionMappingIdentifier: 14600000000000003
+        }
+    )
+
+    process close-dialog (
+        name: Close Dialog
+        type: closeDialog
+        settings {
+            showSuccessMessages: false
+        }
+        execution {
+            sequence: 20
+        }
+        serverSideCondition {
+            type: request=Value
+            value: SAVE
+        }
+        advanced {
+            executionMappingIdentifier: 14600000000000004
+        }
+    )
+
+)
