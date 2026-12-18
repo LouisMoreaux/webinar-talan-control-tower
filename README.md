@@ -17,6 +17,8 @@ and imported them.
 - Site maintenance for managers
 - An AI assistant that answers questions and creates a shipment after confirmation
 
+![Control Tower dashboard](docs/img/screenshots/dashboard.png)
+
 ![Live Shipments map](docs/img/screenshots/live-shipments.png)
 
 <img src="docs/img/screenshots/assistant.png" alt="The Control Tower assistant" width="360">

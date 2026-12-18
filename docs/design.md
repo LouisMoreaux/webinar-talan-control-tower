@@ -10,7 +10,8 @@ thing everywhere. There is no dark mode.
 | Palette, buttons, radius | Theme Roller style `Control Tower`, based on Vita (`applications/400/shared-components/themes/universal-theme/theme.apx`) |
 | Font, status colors, badges, `--ct-*` tokens | `applications/400/shared-components/static-files/css/control-tower.css` |
 
-Do not add hex colors to regions. Use the tokens.
+Do not add hex colors to regions. Use the tokens. The exceptions are the map layers on page 4 and the donut slices on
+page 1, which need literal values: a chart draws a `var(...)` color as black. Keep them equal to the status colors below.
 
 ## Brand
 

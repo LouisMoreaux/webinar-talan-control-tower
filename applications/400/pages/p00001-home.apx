@@ -208,6 +208,7 @@ page 1 (
             sequence: 25
             slot: body
             columnSpan: 6
+            columnCssClasses: ct-donut
         }
         appearance {
             template: @/standard
@@ -242,10 +243,10 @@ page 1 (
                            end as status_label,
                            count(*) as shipment_count,
                            case status
-                               when 'ON_TIME' then 'var(--ct-status-on-time)'
-                               when 'DELAYED' then 'var(--ct-status-delayed)'
-                               when 'CRITICAL' then 'var(--ct-status-critical)'
-                               else 'var(--ct-status-delivered)'
+                               when 'ON_TIME' then '#1e8e3e'
+                               when 'DELAYED' then '#b86e00'
+                               when 'CRITICAL' then '#c5221f'
+                               else '#5f6368'
                            end as slice_color
                       from shipments
                      group by status
@@ -277,6 +278,7 @@ page 1 (
             label {
                 show: true
                 displayAs: value
+                fontColor: var(--ct-surface)
             }
         )
 

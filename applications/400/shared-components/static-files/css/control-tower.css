@@ -25,6 +25,7 @@
     --ct-disabled-text: #b0b0b0;
     --ct-radius: 8px;
     --ct-radius-card: 12px;
+    --ct-shadow-card: 0 2px 10px rgba(0, 0, 0, 0.12);
     --ct-content-max-width: 1200px;
     --ct-space: 24px;
 
@@ -177,8 +178,15 @@
     border: 0;
 }
 
-/* Key figures cards: no shadow */
-.ct-kpi-tiles .a-CardView-item,
+/* Key figures cards: soft shadow on each card; room around the list so it is not clipped */
+.ct-kpi-tiles {
+    padding: 4px 4px 16px;
+}
+
+.ct-kpi-tiles .a-CardView-item {
+    box-shadow: var(--ct-shadow-card);
+}
+
 .ct-kpi-tiles .a-CardView {
     box-shadow: none;
 }
@@ -283,4 +291,10 @@
     font-size: 0.8125rem;
     font-weight: 600;
     text-transform: none;
+}
+
+/* Donut slice labels in white; legend text keeps its color */
+.ct-donut text[text-anchor="middle"] {
+    fill: var(--ct-surface) !important;
+    font-weight: 600;
 }
