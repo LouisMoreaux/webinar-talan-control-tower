@@ -7,9 +7,11 @@ The tests live in `tests/plsql/ct_shipment_api_test.pks` / `.pkb` and cover `CT_
 valid creation, each rejection (same origin and destination, unknown site, value of 0 or less, past ETA, missing
 carrier), filtered reads, valid and invalid site updates, and one route per shipment.
 
-Compile both files in the parsing schema, then run the suite:
+From SQLcl in the repository root, connected as the parsing schema, compile both files, then run the suite:
 
 ```sql
+@tests/plsql/ct_shipment_api_test.pks
+@tests/plsql/ct_shipment_api_test.pkb
 set serveroutput on size unlimited
 exec ut.run('ct_shipment_api_test')
 ```

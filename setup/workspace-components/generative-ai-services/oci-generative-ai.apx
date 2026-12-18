@@ -12,8 +12,8 @@ genAIService oci-generative-ai (
         credentials: @credentials-for-oci-generative-ai
     }
     appBuilder {
-        usedByAppBuilder: true
-        defaultForNewApps: true
+        usedByAppBuilder: false
+        defaultForNewApps: false
     }
     advanced {
         modelName: openai.gpt-oss-120b

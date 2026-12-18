@@ -37,13 +37,14 @@ and imported them.
 ### Prerequisites
 
 - Oracle Database 23.26 or later and APEX 26.2
-- An APEX workspace and its parsing schema
+- An APEX workspace, its parsing schema and a workspace administrator
 - [SQLcl](https://www.oracle.com/database/sqldeveloper/technologies/sqlcl/) 26.3
-- Access to OCI Generative AI, model `openai.gpt-oss-120b`
+- Access to OCI Generative AI, model `openai.gpt-oss-120b`, and an OCI API key
+- For the backend tests, [utPLSQL v3](https://www.utplsql.org/). For the browser tests, Node.js
 
 ### 1. Database
 
-Connected as the parsing schema:
+Clone this repository, start SQLcl in its root folder and connect as the parsing schema:
 
 ```sql
 @db/install.sql
@@ -53,11 +54,12 @@ This creates the tables, sequence, views and packages, and loads the sample data
 
 ### 2. AI service
 
-Create the Generative AI service and copy the templates, as described in [setup/README.md](setup/README.md).
+Copy the two service templates and fill in your OCI values, as described in [setup/README.md](setup/README.md). The
+import in the next step creates the service.
 
 ### 3. Application
 
-In SQLcl, with absolute paths:
+In SQLcl, with the absolute path of your clone:
 
 ```sql
 apex validate -input /path/to/repo/applications/400
@@ -68,12 +70,14 @@ apex import -input /path/to/repo/applications/400 -workspaceid <workspace id> -i
 ```
 
 Use another `-id` if 400 is taken. An import replaces the app with that ID. Find your workspace ID with
-`select workspace_id, workspace from apex_workspaces;`.
+`select workspace_id, workspace from apex_workspaces;`. A deprecation warning about `faviconHtml` is harmless.
+
+Then enter the private key of the web credential, step 3 of [setup/README.md](setup/README.md).
 
 ### 4. Roles
 
-In the app's Application Access Control, give each user the `Manager` or `Viewer` role. A user with no role cannot
-open the app.
+In App Builder, open the app, then Shared Components, Application Access Control, Add User Role Assignment. Give each
+workspace user the `Manager` or `Viewer` role. A user with no role cannot open the app.
 
 ### 5. Tests
 
